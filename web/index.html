@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Box · JFR explorer</title><link rel="icon" type="image/svg+xml" href="/black-box.svg"><link rel="stylesheet" href="/style.css">
+</head><body>
+<aside>
+  <strong><img width="40" height="40" src="/black-box.svg" alt="">Black Box</strong>
+  <label class="open">＋　Open recording<input type="file" id="file" accept=".jfr"></label>
+  <div id="filename">No recording loaded</div>
+  <small>WORKSPACE</small>
+  <nav aria-label="Workspace"><button data-page="Summary" class="active" aria-current="page">Summary</button><button data-page="Event explorer">Event explorer</button><button data-page="Timeline">Timeline</button><button data-page="SQL console">SQL console</button></nav>
+  <small>JVM ANALYSIS</small>
+  <nav id="analysis" aria-label="JVM analysis"></nav>
+  <footer>Local processing</footer>
+</aside>
+<main><small>JAVA FLIGHT RECORDER</small><h1>Summary</h1>
+<dialog id="inspect" aria-labelledby="inspectTitle"><form method="dialog"><button>Close</button></form><h2 id="inspectTitle">Event details</h2><div id="inspectBody"></div></dialog>
+<section id="welcome"><svg viewBox="0 0 560 104" aria-hidden="true"><path stroke="currentColor" stroke-width="3" fill="none" d="M0 66h64l10-8 9 16 12-54 13 64 9-18h50l8-12 7 12h28l10-18 6 30 14-70 11 84 10-38 10 12h62l8-16 10 21 11-42 9 47 9-10h42l10-18 8 25 12-52 8 60 11-15h89"/></svg>
+<h2>Explore a flight recording</h2><p>Drop a .jfr recording here or open one from your computer.</p><p>Recording data stays in this browser.</p><a href="/?example">Open example recording</a></section>
+<div id="status" role="status"></div>
+<div id="workspace" hidden>
+  <div id="filters"><label>Event type<select id="type"></select></label><label>Thread contains<input id="thread" type="search" placeholder="Any thread"></label><label id="searchLabel" hidden><span></span><input type="search" id="search" placeholder="Filter results"></label><label>Min duration (ms)<input type="number" min="0" step="any" id="min" placeholder="Any"></label><label id="groupLabel">Group by<select id="group"><option value="">Individual events</option><option value="event_type">Event type</option><option value="thread_name">Thread</option></select></label><button id="reset">Reset</button></div>
+  <section id="sql" hidden><p>Query the <code>events</code> table. Times are in nanoseconds. Results retain the column names and values from your query.</p><details><summary>Available columns</summary><code>chunk_id, event_type, start_ns, duration_ns, thread_name, size_bytes, fields, class_name, method_name, stack_trace</code></details><textarea spellcheck="false" aria-label="SQL query">SELECT event_type, count(*) AS events,
+       round(avg(duration_ns) / 1e6, 3) AS mean_ms
+FROM events GROUP BY event_type ORDER BY events DESC</textarea><button id="run">Run query</button>　<span>First 500 rows · Use trusted SQL only</span></section>
+  <p id="description"></p><div id="metrics"></div><section id="chart" hidden></section>
+  <section id="results"><div id="scroll"><table></table></div><div id="pager"><button id="prev">← Previous</button><span></span><button id="next">Next →</button></div></section>
+</div></main><script type="module" src="/main.js"></script></body></html>

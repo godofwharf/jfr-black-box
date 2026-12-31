@@ -33,6 +33,8 @@ Download a CLI archive from [GitHub Releases](https://github.com/godofwharf/jfr-
 
 Extract the matching `.tar.gz` and run `./jfr-black-box summary recording.jfr`. The binaries include `summary`, `export` and `report`. Build from source with `--features vortex` for archive support. The `.crate` contains Rust source for all platforms.
 
+Native release builds use optimization level 3, full LTO and one code generation unit. The browser parser uses a separate size-optimized Wasm profile.
+
 To run from source:
 
 ```sh

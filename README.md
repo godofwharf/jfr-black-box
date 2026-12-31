@@ -31,7 +31,14 @@ Download a CLI archive from [GitHub Releases](https://github.com/godofwharf/jfr-
 | macOS | `x86_64-apple-darwin` | `aarch64-apple-darwin` |
 | Linux | `x86_64-unknown-linux-musl` | `aarch64-unknown-linux-musl` |
 
-Extract the matching `.tar.gz` and run `./jfr-black-box summary recording.jfr`. The binaries include `summary`, `export` and `report`. Build from source with `--features vortex` for archive support. The `.crate` contains Rust source for all platforms.
+Choose one CLI variant for your platform:
+
+| Variant | Archive | Commands |
+| --- | --- | --- |
+| Standard | `jfr-black-box-<version>-<target>.tar.gz` | `summary`, `export`, `report` |
+| Full | `jfr-black-box-<version>-full-<target>.tar.gz` | All Standard commands plus `vortex` for typed Arrow and Vortex archives |
+
+Extract one archive and run `./jfr-black-box summary recording.jfr`. Both contain an executable named `jfr-black-box`. With Full, run `./jfr-black-box vortex recording.jfr recording.vx` to create an archive. The `.crate` contains Rust source for all platforms.
 
 Native release builds use optimization level 3, full LTO and one code generation unit. The browser parser uses a separate size-optimized Wasm profile.
 
@@ -114,7 +121,15 @@ Each table has one open writer until the archive finishes. Memory and file descr
 
 ## Browser
 
-Use rustup stable, Node 22.12+ and npm on a POSIX shell:
+Download `jfr-black-box-<version>-viewer.tar.gz` from [GitHub Releases](https://github.com/godofwharf/jfr-black-box/releases/latest). It includes the viewer, JFR parser, DuckDB-Wasm and a demo recording. Extract the archive and serve the extracted directory at the site root. For example, from inside that directory:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [the viewer](http://127.0.0.1:8000/) and drop a recording or [try the example](http://127.0.0.1:8000/?example). Keep private recordings outside the served directory.
+
+To build from source, use rustup stable, Node 22.12+ and npm on a POSIX shell:
 
 ```sh
 rustup target add --toolchain stable wasm32-unknown-unknown

@@ -32,20 +32,16 @@ jobs:
       - run: npm run build
       - name: Compare CLI and Wasm output with the JDK
         run: python3 tests/compat.py "$JAVA_HOME"
-      - name: Checksum the tested parser
-        working-directory: web/public
-        run: sha256sum jfr_black_box.wasm > jfr_black_box.wasm.sha256
+      - name: Assemble release files
+        run: |
+          mkdir release
+          cp target/package/*.crate web/public/jfr_black_box.wasm release/
+          cd release
+          sha256sum -- *.crate jfr_black_box.wasm > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: jfr-wasm
-          path: |
-            web/public/jfr_black_box.wasm
-            web/public/jfr_black_box.wasm.sha256
-          if-no-files-found: error
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: rust-package
-          path: target/package/*.crate
+          name: release-files
+          path: release/
           if-no-files-found: error
 
   optional-features:

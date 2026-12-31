@@ -1,26 +1,12 @@
 # Releasing Black Box
 
-The library and CLI ship together as `jfr-black-box` on crates.io. The GitHub
-release contains the standalone parser (`jfr_black_box.wasm`) and its SHA-256
-checksum. The parser runs inside a host such as `web/parser.js`.
+GitHub Releases distributes the Rust library and CLI as a source package
+(`jfr-black-box-<version>.crate`), the standalone parser (`jfr_black_box.wasm`),
+and `SHA256SUMS`. The workflow uses GitHub's built-in token. No registry
+account or additional secrets are required.
 
-## First publication
-
-1. Create a short-lived [crates.io API token](https://crates.io/settings/tokens)
-   with permission to publish a new crate. Store it as `CRATES_IO_BOOTSTRAP_TOKEN`
-   in the GitHub **crates-io environment**. Keep this environment restricted to
-   `v*` tags with a required reviewer.
-2. Follow the release steps below. After the first successful crates.io upload,
-   revoke the token and delete the environment secret.
-3. In the crate's settings, configure [trusted publishing](https://crates.io/docs/trusted-publishing)
-   for `godofwharf/jfr-black-box`, workflow `release.yml`, environment `crates-io`.
-   Subsequent runs request a temporary token through GitHub OIDC.
-
-## Release a stable version
-
-1. Merge the intended `Cargo.toml` version and matching `Cargo.lock` into
-   `develop`. Check the PR build and inspect the `rust-package` and `jfr-wasm`
-   workflow artifacts. Each crates.io version can be published only once.
+1. Merge the intended version in `Cargo.toml` and `Cargo.lock` into `develop`.
+   Inspect the `release-files` artifact from the PR build.
 2. Tag the reviewed commit. For example, for version `0.1.0`:
 
    ```sh
@@ -29,12 +15,16 @@ checksum. The parser runs inside a host such as `web/parser.js`.
    git push origin refs/tags/v0.1.0
    ```
 
-3. In Actions, check the tag and commit before approving the `crates-io` job.
-   The workflow checks the version and ancestry, repeats the PR build, publishes
-   the crate, then attaches the tested Wasm binary and checksum to the release.
-4. Download both files into the same directory and run
-   `shasum -a 256 -c jfr_black_box.wasm.sha256`.
+3. The workflow checks that the tag matches the crate version and the commit
+   is on `develop`, then runs the build and tests again. Review the commit and
+   approve the `github-releases` deployment in Actions. The release job verifies
+   both files and attaches them and `SHA256SUMS` to the GitHub release.
+4. Download all three files into the same directory and verify them with
+   `shasum -a 256 -c SHA256SUMS`.
 
-If only the GitHub release job fails, rerun the failed job in the original run
-to reuse the tested artifact. Check for a partially created release before
-retrying. Do not republish a version already present on crates.io.
+To install the CLI from the downloaded source package, for example:
+
+```sh
+tar -xzf jfr-black-box-0.1.0.crate
+cargo install --locked --path jfr-black-box-0.1.0
+```

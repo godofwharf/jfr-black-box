@@ -2,6 +2,26 @@
 
 A Rust library, CLI and local browser viewer for Java Flight Recorder. The binary parser lives in `src/binary.rs`, `src/schema.rs` and `src/lib.rs`. It reads JFR directly and uses `serde_json` for field values. The default native build needs only `serde_json`. Arrow and Vortex are optional for native builds. The browser uses Arrow IPC to move events from Rust Wasm into DuckDB-Wasm.
 
+## Viewer screenshots
+
+These views use the [example recording](#browser). Open **Threads** to see when the JVM compiled methods and when the demo workers performed file and socket I/O.
+
+![Thread swimlanes showing compilation and I/O activity alongside the main thread](docs/screenshots/threads.png)
+
+<details>
+<summary>Summary: compare event counts, recorded sizes and durations</summary>
+
+![Summary of 10,748 events across 14 event types and six thread names](docs/screenshots/summary.png)
+
+</details>
+
+<details>
+<summary>SQL console: query custom JFR events with DuckDB</summary>
+
+![SQL query grouping example.Order events by region, with 5,000 orders each for Paris and Tokyo](docs/screenshots/sql-console.png)
+
+</details>
+
 ## Native
 
 ```sh

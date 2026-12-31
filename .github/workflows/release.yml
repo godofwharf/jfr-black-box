@@ -44,7 +44,9 @@ jobs:
           merge-multiple: true
       - name: Require all native archives and record their checksums
         run: |
-          sha256sum "jfr-black-box-${GITHUB_REF_NAME#v}-"{x86_64,aarch64}-{apple-darwin,unknown-linux-musl}.tar.gz >> SHA256SUMS
+          prefix="jfr-black-box-${GITHUB_REF_NAME#v}"
+          test -s "$prefix-viewer.tar.gz"
+          sha256sum "$prefix"{,-full}-{x86_64,aarch64}-{apple-darwin,unknown-linux-musl}.tar.gz >> SHA256SUMS
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

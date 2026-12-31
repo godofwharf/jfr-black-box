@@ -1,0 +1,9 @@
+/target/
+/node_modules/
+/dist/
+/public/*.wasm
+/web/public/*.wasm
+*.jfr
+*.vortex
+*.vx/
+__pycache__/

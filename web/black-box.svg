@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <title>Black Box flight recorder</title>
+  <path fill="#ffae67" d="M3 13 16 5h26a3 3 0 0 1 3 3L33 17H3z"/>
+  <path fill="#c9470b" d="m33 15 12-8v24a4 4 0 0 1-2 3.5L32 42z"/>
+  <rect x="2" y="13" width="33" height="29" rx="4" fill="#ff7028"/>
+  <path fill="#fff5e6" d="M9 13 21 5h4l-12 8v29H9zm15 0 12-8h4l-12 8v29h-4z"/>
+  <rect x="5" y="19" width="27" height="17" rx="2.5" fill="#202124" stroke="#ff7028" stroke-width="2"/>
+  <path d="M8 28h5l2-4 4 8 3-6 2 2h5" stroke="#ff913e" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="m38 18 4-3m-4 8 4-3m-4 8 4-3" stroke="#792808" stroke-width="1.8"/>
+</svg>

@@ -24,6 +24,19 @@ These views use the [example recording](#browser). Open **Threads** to see when 
 
 ## Native
 
+Download a CLI archive from [GitHub Releases](https://github.com/godofwharf/jfr-black-box/releases/latest). Use `uname -m` to identify your CPU.
+
+| Platform | Intel/AMD (`x86_64`) | ARM64 (`arm64` or `aarch64`) |
+| --- | --- | --- |
+| macOS | `x86_64-apple-darwin` | `aarch64-apple-darwin` |
+| Linux | `x86_64-unknown-linux-musl` | `aarch64-unknown-linux-musl` |
+
+Extract the matching `.tar.gz` and run `./jfr-black-box summary recording.jfr`. The binaries include `summary`, `export` and `report`. Build from source with `--features vortex` for archive support. The `.crate` contains Rust source for all platforms.
+
+Native release builds use optimization level 3, full LTO and one code generation unit. The browser parser uses a separate size-optimized Wasm profile.
+
+To run from source:
+
 ```sh
 cargo run --release -- summary recording.jfr
 cargo run --release -- export recording.jfr jdk.GarbageCollection > gc.ndjson

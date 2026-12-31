@@ -32,10 +32,12 @@ tempfile = { version = "3", optional = true }
 vortex = { version = "=0.99.0", optional = true, default-features = false, features = ["files", "smol", "zstd"] }
 
 [profile.release]
-lto = "thin"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
 strip = "symbols"
 
 [profile.wasm]
 inherits = "release"
 opt-level = "s"
-codegen-units = 1
+lto = "thin"

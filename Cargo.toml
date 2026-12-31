@@ -2,6 +2,10 @@
 name = "jfr-black-box"
 version = "0.1.0"
 edition = "2024"
+description = "Streaming Java Flight Recorder parser and CLI with optional Arrow and Vortex support"
+license = "MIT"
+repository = "https://github.com/godofwharf/jfr-black-box"
+include = ["/src/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE"]
 
 [lib]
 crate-type = ["rlib", "cdylib"]

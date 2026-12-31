@@ -17,7 +17,7 @@ jobs:
         include:
           - runner: macos-15-intel
             target: x86_64-apple-darwin
-          - runner: macos-15
+          - runner: macos-latest
             target: aarch64-apple-darwin
           - runner: ubuntu-24.04
             target: x86_64-unknown-linux-musl
@@ -31,18 +31,17 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal --target "$TARGET"
-      - name: Build native CLI
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install musl headers for Vortex's Zstandard dependency
+        if: runner.os == 'Linux'
         run: |
-          if [[ "$TARGET" == *-musl ]]; then export RUSTFLAGS='-C linker=rust-lld'; fi
-          cargo +stable build --locked --release --bin jfr-black-box --target "$TARGET"
-      - name: Package and test the extracted executable
-        run: |
-          version=$(cargo +stable metadata --no-deps --locked --format-version 1 | jq -er '.packages[0].version')
-          archive="jfr-black-box-$version-$TARGET.tar.gz"
-          tar -czf "$archive" LICENSE -C "target/$TARGET/release" jfr-black-box
-          mkdir smoke
-          tar -xzf "$archive" -C smoke
-          smoke/jfr-black-box --help
+          sudo apt-get update -qq
+          sudo apt-get install -y musl-tools
+      - name: Build and test Standard and Full archives
+        run: bash tools/package-cli.sh "$TARGET"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cli-${{ matrix.target }}
@@ -68,6 +67,7 @@ jobs:
       - run: cargo +stable package --locked
       - run: npm ci
       - run: node --test tests/format.js
+      - run: npm run example
       - run: npm run build
       - name: Compare CLI and Wasm output with the JDK
         run: python3 tests/compat.py "$JAVA_HOME"
@@ -75,8 +75,13 @@ jobs:
         run: |
           mkdir release
           cp target/package/*.crate web/public/jfr_black_box.wasm release/
+          version=$(cargo +stable metadata --no-deps --locked --format-version 1 | jq -er '.packages[0].version')
+          viewer="jfr-black-box-$version-viewer"
+          mv dist "$viewer"
+          cp LICENSE "$viewer/"
+          tar -czf "release/$viewer.tar.gz" "$viewer"
           cd release
-          sha256sum -- *.crate jfr_black_box.wasm > SHA256SUMS
+          sha256sum -- *.crate jfr_black_box.wasm "$viewer.tar.gz" > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-files

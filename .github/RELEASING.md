@@ -1,12 +1,13 @@
 # Releasing Black Box
 
-GitHub Releases distributes the Rust library and CLI as a source package
+GitHub Releases distributes four native CLI archives for macOS and Linux
+(x86-64 and ARM64), the Rust library and CLI as a source package
 (`jfr-black-box-<version>.crate`), the standalone parser (`jfr_black_box.wasm`),
 and `SHA256SUMS`. The workflow uses GitHub's built-in token. No registry
 account or additional secrets are required.
 
 1. Merge the intended version in `Cargo.toml` and `Cargo.lock` into `develop`.
-   Inspect the `release-files` artifact from the PR build.
+   Inspect the `release-files` and four `cli-*` artifacts from the PR build.
 2. Tag the reviewed commit. For example, for version `0.1.0`:
 
    ```sh
@@ -18,8 +19,9 @@ account or additional secrets are required.
 3. The workflow checks that the tag matches the crate version and the commit
    is on `develop`, then runs the build and tests again. Review the commit and
    approve the `github-releases` deployment in Actions. The release job verifies
-   both files and attaches them and `SHA256SUMS` to the GitHub release.
-4. Download all three files into the same directory and verify them with
+   the source package and Wasm checksums and adds the four native archive
+   checksums before uploading all assets.
+4. Download all release assets into the same directory and verify them with
    `shasum -a 256 -c SHA256SUMS`.
 
 To install the CLI from the downloaded source package, for example:

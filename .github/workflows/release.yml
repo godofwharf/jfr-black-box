@@ -38,10 +38,17 @@ jobs:
         with:
           name: release-files
       - run: sha256sum --check SHA256SUMS
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: cli-*
+          merge-multiple: true
+      - name: Require all native archives and record their checksums
+        run: |
+          sha256sum "jfr-black-box-${GITHUB_REF_NAME#v}-"{x86_64,aarch64}-{apple-darwin,unknown-linux-musl}.tar.gz >> SHA256SUMS
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --generate-notes "jfr-black-box-${GITHUB_REF_NAME#v}.crate" \
-            jfr_black_box.wasm SHA256SUMS
+            jfr_black_box.wasm jfr-black-box-*.tar.gz SHA256SUMS
